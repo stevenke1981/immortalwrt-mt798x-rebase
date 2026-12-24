@@ -17,7 +17,7 @@ return view.extend({
 	handleSave: null, handleSaveApply: null, handleReset: null,
 
 	load() {
-		return uci.load('wireless').then(() => rp.status()).then(s =>
+		return Promise.all([ uci.load('wireless'), L.resolveDefault(uci.load('usteer')) ]).then(() => rp.status()).then(s =>
 			Promise.all(s.radios.map(r => L.resolveDefault(rp.callFreq(r.ifname || r.name), []))).then(f => {
 				s.radios.forEach((r, i) => {
 					const live = f[i].filter(c => !c.restricted && c.band === { '2g': 2, '5g': 5, '6g': 6 }[r.band]).map(c => c.channel);
@@ -80,7 +80,63 @@ return view.extend({
 					errors.push('5 GHz 的頻道 165 只能用 20 MHz。');
 			}
 		});
+		if (!this.roam.mt && checked('roam-fast') && !/^[0-9a-f]{4}$/i.test(val('roam-domain')))
+			errors.push('漫遊群組代碼要有 4 個字，只能用 0 到 9 和 a 到 f。');
 		return errors;
+	},
+
+	/* hostapd radios roam with 802.11k/v/r and usteer; mt_wifi only offers
+	 * 802.11k and its own signal threshold. */
+	roaming() {
+		const aps = this.radios.map(r => r.ap).filter(a => a);
+		const mt = this.radios.every(r => r.mtwifi), steer = uci.sections('usteer', 'usteer')[0];
+		const all = opt => aps.length > 0 && aps.every(a => rp.on(a[opt]));
+		return {
+			aps: aps, mt: mt, steer: steer,
+			kv: all('ieee80211k') && (mt || all('bss_transition')),
+			fast: all('ieee80211r'),
+			domain: (aps.find(a => a.mobility_domain) || {}).mobility_domain || 'a326',
+			kick: String((mt ? (aps[0] || {}).kicklow : steer && steer.min_snr) || '0')
+		};
+	},
+
+	roamingSection() {
+		const m = this.roam = this.roaming();
+		const levels = [ [ '0', '關閉' ], [ '-80', '-80 dBm（只剔除很弱的）' ], [ '-75', '-75 dBm（建議）' ], [ '-70', '-70 dBm（積極切換）' ] ];
+		const domain = rp.row('漫遊群組代碼', rp.input('roam-domain', m.domain, { 'maxlength': 4 }), '4 個 0-9、a-f 的字。每台分享器要填一樣的代碼。');
+		domain.hidden = !m.fast;
+		return rp.section('漫遊', '走動時讓裝置換到訊號較好的分享器。每台分享器的 Wi-Fi 名稱、密碼和加密方式都要相同。', h('div', { 'class': 'rp-form' },
+			rp.row('漫遊協助', rp.toggle('roam-kv', m.kv, m.mt ? '啟用 802.11k' : '啟用 802.11k / 802.11v'), '告訴裝置附近有哪些分享器可以換。'),
+			m.mt ? null : rp.row('快速漫遊', rp.toggle('roam-fast', m.fast, '啟用 802.11r', ev => { domain.hidden = !ev.target.checked; }), '切換時少斷線。少數舊裝置會連不上，遇到時請關閉。'),
+			m.mt ? null : domain,
+			m.mt || m.steer ? rp.row('剔除弱訊號裝置', rp.select('roam-kick', levels, m.kick), '訊號低於這個值就中斷連線，讓裝置改連別台。附近沒有別台時會斷線，請改用較低的值。') : null));
+	},
+
+	commitRoaming(put) {
+		const m = this.roam, kv = checked('roam-kv');
+		const flag = (a, opt, want) => { if (rp.on(a[opt]) !== want) put(a['.name'], opt, want ? '1' : '0'); };
+		m.aps.forEach(a => {
+			/* 802.11k and 802.11v always follow one switch, on every band. */
+			flag(a, 'ieee80211k', kv);
+			if (!m.mt) {
+				flag(a, 'bss_transition', kv);
+				[ 'rrm_neighbor_report', 'rrm_beacon_report' ].forEach(o => { if (a[o] != null) flag(a, o, kv); });
+			}
+			if (!m.mt) {
+				const fast = checked('roam-fast');
+				if (fast !== m.fast)
+					flag(a, 'ieee80211r', fast);
+				if (fast) {
+					put(a['.name'], 'mobility_domain', val('roam-domain').toLowerCase());
+					put(a['.name'], 'ft_over_ds', '0');
+					put(a['.name'], 'ft_psk_generate_local', '1');
+				}
+			}
+			if (m.mt && val('roam-kick') !== m.kick)
+				put(a['.name'], 'kicklow', val('roam-kick'));
+		});
+		return !m.mt && m.steer && val('roam-kick') !== m.kick &&
+			rp.put('usteer', m.steer['.name'], 'min_snr', val('roam-kick') === '0' ? null : val('roam-kick')) ? 1 : 0;
 	},
 
 	commit() {
@@ -126,7 +182,8 @@ return view.extend({
 				r.mesh.forEach(m => { if (want === rp.on(m.disabled)) put(m['.name'], 'disabled', want ? '0' : '1'); });
 			}
 		});
-		return n;
+		const steer = this.commitRoaming(put);
+		return n + steer;
 	},
 
 	apply() {
@@ -184,6 +241,7 @@ return view.extend({
 			rp.section('頻段', '頻寬越大速度越快，但越容易受附近的 Wi-Fi 干擾。DFS 頻道啟用前要先偵測雷達，可能要等 1 分鐘以上。',
 				this.bandTable(),
 				radios.some(r => r.mesh.length) ? h('p', { 'class': 'rp-hint' }, '已經接網路線到主路由器時，請關閉無線 Mesh，避免流量繞路。') : null),
+			this.roamingSection(),
 			extra ? h('p', { 'class': 'rp-note' }, `另外還有 ${extra} 個 Wi-Fi 網路，請到「網路」裡的「無線」修改。`) : null,
 			h('div', { 'class': 'rp-actions' }, h('button', { 'type': 'button', 'class': 'rp-btn rp-btn-main', 'click': () => this.apply() }, '套用本頁面設定')));
 

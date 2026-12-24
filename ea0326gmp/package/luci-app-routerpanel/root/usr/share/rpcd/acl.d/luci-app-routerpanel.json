@@ -14,7 +14,7 @@
 				"system": [ "board", "info" ],
 				"uci": [ "changes", "get" ]
 			},
-			"uci": [ "dhcp", "network", "system", "wireless" ]
+			"uci": [ "dhcp", "network", "system", "usteer", "wireless" ]
 		},
 		"write": {
 			"ubus": {
@@ -22,7 +22,7 @@
 				"system": [ "reboot" ],
 				"uci": [ "add", "apply", "confirm", "delete", "set" ]
 			},
-			"uci": [ "dhcp", "network", "system", "wireless" ]
+			"uci": [ "dhcp", "network", "system", "usteer", "wireless" ]
 		}
 	}
 }
