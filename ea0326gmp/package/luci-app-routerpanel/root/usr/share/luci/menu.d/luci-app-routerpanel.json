@@ -1,0 +1,20 @@
+{
+	"admin/panel-map": {
+		"title": "網路地圖",
+		"order": 1,
+		"action": { "type": "view", "path": "routerpanel/map" },
+		"depends": { "acl": [ "luci-app-routerpanel" ] }
+	},
+	"admin/panel-wifi": {
+		"title": "Wi-Fi 設定",
+		"order": 2,
+		"action": { "type": "view", "path": "routerpanel/wifi" },
+		"depends": { "acl": [ "luci-app-routerpanel" ] }
+	},
+	"admin/panel-setup": {
+		"title": "分享器設定",
+		"order": 3,
+		"action": { "type": "view", "path": "routerpanel/setup" },
+		"depends": { "acl": [ "luci-app-routerpanel" ] }
+	}
+}

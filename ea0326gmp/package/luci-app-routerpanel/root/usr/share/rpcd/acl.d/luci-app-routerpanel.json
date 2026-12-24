@@ -1,0 +1,28 @@
+{
+	"luci-app-routerpanel": {
+		"description": "Router panel: network map, Wi-Fi and router settings",
+		"read": {
+			"file": {
+				"/bin/ping -c 1 -W 2 1.1.1.1": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ],
+				"iwinfo": [ "assoclist", "freqlist" ],
+				"luci": [ "getTimezones" ],
+				"luci-rpc": [ "getHostHints", "getNetworkDevices", "getWirelessDevices" ],
+				"network.interface": [ "dump" ],
+				"system": [ "board", "info" ],
+				"uci": [ "changes", "get" ]
+			},
+			"uci": [ "dhcp", "network", "system", "wireless" ]
+		},
+		"write": {
+			"ubus": {
+				"luci": [ "setPassword" ],
+				"system": [ "reboot" ],
+				"uci": [ "add", "apply", "confirm", "delete", "set" ]
+			},
+			"uci": [ "dhcp", "network", "system", "wireless" ]
+		}
+	}
+}

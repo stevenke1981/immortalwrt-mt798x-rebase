@@ -1,0 +1,108 @@
+/* Router Slate. Widget structure comes from luci-theme-material; this file
+ * repaints it and replaces the header and the side menu. */
+@import url(../material/cascade.css);
+
+:root{color-scheme:dark;
+	--shell:#21323c;--deep:#18262e;--panel:#2c414d;--cell:#395362;--edge:#4b6878;--field-edge:#7f9cab;
+	--text:#edf3f5;--muted:#b4c8d1;--amber:#ffc94d;--cyan:#4cc9e8;
+	--white-color:var(--panel);--white-color-low:#33495680;--black-color:var(--text);--black-color-low:var(--text);
+	--gray-color:var(--cell);--gray-color-high:var(--field-edge);
+	--main-color:var(--amber);--secondary-color:var(--cyan);
+	--header-bg:var(--deep);--header-color:var(--text);--bar-bg:#1f8fae;
+	--menu-bg-color:var(--deep);--menu-color:var(--muted);--menu-color-hover:var(--text);--main-menu-color:var(--text);
+	--submenu-bg-hover:var(--cell);--submenu-bg-hover-active:var(--cell);
+	--dark-blue-color:var(--cell);--dark-blue-color-high:var(--field-edge);--on-dark-blue-color:var(--text);
+	--light-blue-color:var(--amber);--light-blue-color-high:var(--amber);--on-light-blue-color:#17242b;
+	--red-color:#a83e2e;--red-color-high:#c9553f;--on-red-color:#fff;
+	--yellow-color:#7a5a18;--yellow-color-high:#a37a28;--on-yellow-color:#fff;
+	--green-color:#2b7a45;--green-color-high:#3c9759;--on-green-color:#fff;
+	--notice-color:#235a70;--on-notice-color:#fff;--warning-color:#5a4420;--on-warning-color:#fff;
+	--danger-color:#7d3024;--on-danger-color:#fff;--success-color:#25603a;--on-success-color:#fff;
+	--error-color:#ff9a88;--on-error-color:#17242b;
+	--font-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Microsoft Yahei",sans-serif}
+
+body,.main>.main-right,#maincontent{background:var(--shell)!important;color:var(--text)}
+.main>.loading{background:var(--shell)}
+a{color:var(--cyan)}
+hr,h1,h2{border-color:var(--edge)}
+footer,footer>a{color:var(--muted);text-shadow:none}
+
+/* header */
+header{box-shadow:none;border-bottom:3px solid var(--amber)}
+header>.fill>.container{margin:0;padding:0 1.25rem;height:calc(4rem - 3px);display:flex;align-items:center;gap:2.5rem}
+header>.fill>.container>.brand{position:static;font-size:1.35rem;font-weight:700;cursor:pointer;white-space:nowrap}
+header .facts{display:flex;gap:2rem;margin:0;min-width:0}
+header .facts div{min-width:0}
+header .facts dt{font-size:.75rem;color:var(--muted)}
+header .facts dd{margin:0;font-size:.85rem;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header>.fill>.container>.status{position:static;margin-left:auto;float:none}
+
+#indicators [data-indicator]{color:#fff!important;border-radius:4px;padding:.25rem .7rem}
+
+/* side menu */
+.main-left{border-right:1px solid var(--shell)}
+.main>.main-left>.nav{padding-top:.75rem}
+.main>.main-left>.nav>.slide>.menu,.main>.main-left>.nav>li>[data-title]{font-size:.95rem;min-height:2.9rem;padding:.4rem 1.25rem;border-left:4px solid transparent}
+.main>.main-left>.nav>li:hover>a{background:var(--panel)}
+.main>.main-left>.nav>li.active>[data-title]:not([data-title=""]),.main>.main-left>.nav>.slide.active>.menu{background:var(--panel);border-left-color:var(--amber)}
+.main>.main-left>.nav>li>a,.main>.main-left>.nav>li.active>[data-title]:not([data-title=""]){color:var(--text)!important}
+.main>.main-left>.nav>li.active>[data-title]:not([data-title=""]){color:var(--amber)!important}
+.main>.main-left>.nav>.slide>.slide-menu{background:var(--shell)}
+.main>.main-left>.nav>.slide>.slide-menu>.active,.main>.main-left>.nav>.slide>.slide-menu>.active:hover{background:var(--cell)}
+.main>.main-left>.nav>.slide>.slide-menu>.active>a{color:var(--amber)}
+.main>.main-left>.nav>.slide>.menu::before{filter:invert(1)}
+.main>.main-left>.nav>li:last-child{margin:1.25rem 0 1rem;padding-left:2rem;border-top:1px solid var(--panel)}
+.main>.main-left>.nav>li:last-child::before{filter:invert(1)}
+.main>.main-left>.nav>li>a[href$="/panel-map"]::before,.main>.main-left>.nav>li>a[href$="/panel-wifi"]::before,.main>.main-left>.nav>li>a[href$="/panel-setup"]::before{content:"";width:1.35rem;height:1.35rem;margin-right:.75rem;background:var(--cyan);-webkit-mask:var(--glyph) center/contain no-repeat;mask:var(--glyph) center/contain no-repeat}
+a[href$="/panel-map"]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4'/%3E%3C/svg%3E")}
+a[href$="/panel-wifi"]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2.5 9a14 14 0 0 1 19 0M5.8 12.6a9 9 0 0 1 12.4 0M9 16a4.5 4.5 0 0 1 6 0M12 19.5h.01'/%3E%3C/svg%3E")}
+a[href$="/panel-setup"]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h9M19 6h1M4 12h1M11 12h9M4 18h9M19 18h1'/%3E%3Ccircle cx='16' cy='6' r='2.5'/%3E%3Ccircle cx='8' cy='12' r='2.5'/%3E%3Ccircle cx='16' cy='18' r='2.5'/%3E%3C/svg%3E")}
+
+/* the panel pages sit directly on the shell colour */
+#maincontent>.container .rp{margin:0 -1rem;border-radius:0;background:none}
+
+/* sections, tables, tabs */
+.cbi-section,.cbi-section-error,[data-tab-title],.cbi-map>.cbi-section{color:var(--text)}
+.cbi-section>h3:first-child,.panel-title,h1,h2,h3,h4,h5,h6{color:var(--text);border-color:var(--edge)}
+.cbi-map-descr,.cbi-section-descr,.cbi-value-description{color:var(--muted);opacity:1}
+table,.table{box-shadow:0 0 0 1px var(--edge)}
+tr>td,tr>th,.tr>.td,.tr>.th,.cbi-section-table-row::before{border-color:var(--edge)}
+.tr.table-titles,.cbi-section-table-titles,.th,th{background:var(--cell);color:var(--text)}
+.cbi-rowstyle-1,.cbi-rowstyle-2,.cbi-section-table-row{background:transparent}
+.cbi-section-error{background:#5c2a22}
+.tabs{background:var(--panel)}
+.tabs>li>a,.cbi-tabmenu>li>a{color:var(--muted)}
+.tabs>li[class~="active"]>a,.cbi-tabmenu>li[class~="cbi-tab"]>a{color:var(--amber)}
+.tabs>li:hover{border-bottom-color:var(--edge)}
+.cbi-tabmenu,.cbi-section-node-tabbed{border-color:var(--edge)}
+.cbi-tabmenu>li:hover{background:var(--edge)}
+
+/* form controls */
+select,input,textarea,.cbi-dropdown,.cbi-dynlist>.item{color:var(--text);border-color:var(--field-edge)}
+input:not([type=checkbox]):not([type=radio]):not(.cbi-button),select,textarea,.cbi-dropdown:not(.btn):not(.cbi-button){background-color:var(--shell);border:1px solid var(--field-edge);border-radius:4px;padding-left:.5rem}
+select option{background:var(--shell);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+.cbi-dropdown>ul>li[placeholder],.cbi-dropdown>.more{color:var(--muted);text-shadow:none}
+.cbi-dropdown[open]>ul.dropdown{background:var(--panel);border-color:var(--field-edge);box-shadow:0 4px 12px #0006}
+.cbi-dropdown[open]>ul.dropdown>li{border-color:var(--edge)}
+.cbi-dropdown[open]>ul.dropdown>li[selected],.cbi-dropdown[open]>ul.dropdown>li.focus,.cbi-dropdown[open]>ul.dropdown>li:hover{background:var(--cell)}
+.btn,.cbi-button,.item::after{color:var(--text);background-color:var(--cell);border:1px solid var(--field-edge);text-transform:none}
+.cbi-progressbar{background:var(--shell);border-color:var(--edge)}
+.cbi-progressbar::after{color:var(--text);text-shadow:none}
+code,pre,.cbi-input-textarea,#syslog{color:var(--text);background:var(--deep)}
+abbr{color:var(--cyan)}
+
+/* badges, dialogs, menus drawn by scripts */
+.ifacebadge,.zonebadge,.ifacebox,.network-status-table .ifacebox-body{color:var(--text);background:var(--cell);border-color:var(--edge)}
+.zonebadge[style],.ifacebox-head[style]{color:#17242b}
+.ifacebox-head{color:var(--text);background:var(--edge)}
+.modal,#modal_overlay>.modal{color:var(--text);background:var(--panel)}
+.uci-change-list ins,.uci-change-legend-label ins{color:var(--text);background:#25603a;border-color:#3c9759}
+.uci-change-list del,.uci-change-legend-label del{color:var(--text);background:#7d3024;border-color:#c9553f}
+.cbi-tooltip{color:var(--text);background:var(--cell);border-color:var(--field-edge)}
+.label{color:var(--text)}
+
+:is(a,button,input,select,textarea,.cbi-dropdown):focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+@media (max-width:1152px){header .facts div:nth-child(-n+2){display:none}header>.fill>.container{gap:1rem}}
+@media (max-width:600px){header .facts{display:none}}

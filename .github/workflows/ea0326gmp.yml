@@ -31,6 +31,9 @@ jobs:
             gettext git libncurses-dev libssl-dev libelf-dev python3-setuptools python3-pyelftools \
             rsync swig unzip zlib1g-dev file wget zstd device-tree-compiler
 
+      - name: Add local packages
+        run: cp -a ea0326gmp/package package/ea0326gmp
+
       - name: Feeds
         run: |
           ./scripts/feeds update -a
@@ -60,6 +63,8 @@ jobs:
           root=$(echo "$GITHUB_WORKSPACE"/build_dir/target-*/root-mediatek)
           test -x "$root/etc/uci-defaults/99-zz-ea0326gmp-ap"
           grep -q '"disabled": 1' "$root/lib/wifi/mtwifi.uc"
+          test -s "$root/www/luci-static/resources/view/routerpanel/map.js"
+          test -s "$root/usr/share/ucode/luci/template/themes/routerslate/header.ut"
           mkdir "$GITHUB_WORKSPACE/out"
           cp ./*nokia_ea0326gmp* ./*.manifest "$GITHUB_WORKSPACE/out/"
           cp "$GITHUB_WORKSPACE/.config" "$GITHUB_WORKSPACE/out/build.config"

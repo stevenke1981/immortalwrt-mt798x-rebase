@@ -1,0 +1,104 @@
+{#
+	Router Slate: console style theme for LuCI.
+	Page skeleton follows luci-theme-material, so its menu script and
+	stylesheet keep working.
+
+	luci-theme-material: Copyright 2015-2017 Lutty Yang <lutty@wcan.in>
+	luci-theme-bootstrap: Copyright 2008-2016 Jo-Philipp Wich <jow@openwrt.org>
+
+	Licensed to the public under the Apache License 2.0
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+	import { cursor } from 'uci';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const ssids = [];
+	let routed = false;
+
+	if (ctx.authsession) {
+		const c = cursor();
+
+		c.foreach('wireless', 'wifi-iface', s => {
+			if ((s.mode ?? 'ap') == 'ap' && s.disabled != '1' && s.ssid && !(s.ssid in ssids))
+				push(ssids, s.ssid);
+		});
+		routed = !!c.get('network', 'wan', 'proto');
+	}
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{{ media }}/cascade.css?v=1">
+<link rel="icon" href="{{ media }}/logo.svg" sizes="any">
+{% if (node?.css): %}
+<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+{% endif %}
+<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+<script src="{{ resource }}/cbi.js"></script>
+<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
+{% if (css): %}
+<style title="text/css">{{ css }}</style>
+{% endif %}
+</head>
+<body class="lang_{{ dispatcher.lang }} {{ ctx.authsession ? 'logged-in' : '' }} {{ length(ctx.path) ? `node-${join('-', ctx.path)}` : 'node-main-login' }}" data-page="{{ entityencode(join('-', ctx.path), true) }}">
+<header>
+	<div class="fill">
+		<div class="container">
+			<span class="showSide"></span>
+			<a class="brand" href="{{ ctx.authsession ? dispatcher.build_url('admin') : '#' }}">{{ entityencode(boardinfo.model ?? boardinfo.hostname ?? '?') }}</a>
+			{% if (ctx.authsession): %}
+			<dl class="facts">
+				<div><dt>運作模式</dt><dd>{{ routed ? '無線路由器' : '無線存取點（AP）' }}</dd></div>
+				<div><dt>韌體版本</dt><dd>{{ entityencode(boardinfo.release?.version ?? '?') }}</dd></div>
+				<div><dt>Wi-Fi 名稱</dt><dd>{{ length(ssids) ? entityencode(join('、', ssids)) : '已關閉' }}</dd></div>
+			</dl>
+			{% endif %}
+			<span class="status" id="indicators"></span>
+		</div>
+	</div>
+</header>
+<div class="main">
+	<div class="loading"><span><div class="loading-img"></div>{{ _('Collecting data...') }}</span></div>
+	<div class="main-left" id="mainmenu" style="display:none"></div>
+	<div class="main-right">
+		<div class="modemenu-buttons" style="display:none">
+			<ul id="modemenu"></ul>
+		</div>
+		<div class="darkMask"></div>
+		<div id="maincontent">
+			<div class="container">
+				{% if (getuid() == 0 && getspnam('root')?.pwdp === '' && ctx.authsession): %}
+					<div class="alert-message warning">
+						<h4>{{ _('No password set!') }}</h4>
+						<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+						{% if (dispatcher.lookup("admin/system/admin")): %}
+						  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+						{% endif %}
+					</div>
+				{% endif %}
+
+				{% if (boardinfo?.rootfs_type == "initramfs"): %}
+					<div class="alert-message warning">
+						<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+						<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+						{% if (dispatcher.lookup("admin/system/flash")): %}
+						  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+						{% endif %}
+					</div>
+				{% endif %}
+
+				<noscript>
+					<div class="alert-message warning">
+						<h4>{{ _('JavaScript required!') }}</h4>
+						<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+					</div>
+				</noscript>
+
+				<div id="tabmenu" style="display:none"></div>
