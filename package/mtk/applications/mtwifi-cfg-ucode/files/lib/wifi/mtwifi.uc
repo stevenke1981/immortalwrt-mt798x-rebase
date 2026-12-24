@@ -94,7 +94,7 @@ for (let devname in all_devnames) {
         "channel": "auto",
         "txpower": 100,
         "htmode": defs.htmode,
-        "country": "CN",
+        "country": "TW",
         "mu_beamformer": 1,
         "noscan": defs.htbsscoex,
         "serialize": 1
@@ -110,7 +110,8 @@ for (let devname in all_devnames) {
         "network": "lan",
         "mode": "ap",
         "ssid": defs.ssid,
-        "encryption": "none"
+        "encryption": "none",
+        "disabled": 1
     });
 
     need_commit = true;
