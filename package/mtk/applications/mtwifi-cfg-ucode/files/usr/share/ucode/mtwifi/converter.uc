@@ -120,6 +120,10 @@ export function convert(uci_cfg) {
 	let bssid_count = (ap_count > 0) ? (max_ap_idx + 1) : 1;
 	dat.BssidNum = bssid_count;
 
+	// Boards whose EEPROM still holds the MediaTek default address need one here.
+	if (conf.macaddr)
+		dat.MacAddress = uc(conf.macaddr);
+
     // ------------------------------------------
 	// global radio config in current DEVICE 
 	// ------------------------------------------

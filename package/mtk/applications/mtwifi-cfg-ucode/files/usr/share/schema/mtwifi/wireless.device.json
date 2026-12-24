@@ -23,6 +23,10 @@
             "type": "string",
             "description": "High Throughput Mode (e.g., HE160, HE80)"
         },
+        "macaddr": {
+            "type": "string",
+            "description": "MAC address of the radio, instead of the one in the EEPROM"
+        },
         "noscan": {
             "type": "boolean",
             "description": "Do not scan for overlapping BSSs in HT40+/- mode"
