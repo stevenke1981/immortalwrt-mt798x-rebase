@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ea0326gmp-mtwifi]
+    paths-ignore: [re-cp-03/**, .github/workflows/**]
 
 permissions:
   contents: read
