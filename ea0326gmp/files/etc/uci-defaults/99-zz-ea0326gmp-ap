@@ -1,0 +1,25 @@
+#!/bin/sh
+# Boot as a plain wired AP. Only touches an untouched default LAN, so a
+# restored or kept configuration is left alone.
+[ "$(uci -q get network.lan.proto)" = "static" ] || exit 0
+case "$(uci -q get network.lan.ipaddr)" in
+192.168.1.1|192.168.1.1/24) ;;
+*) exit 0 ;;
+esac
+
+uci -q batch <<-EOF
+	set network.lan.proto='dhcp'
+	delete network.lan.ipaddr
+	delete network.lan.netmask
+	delete network.lan.ip6assign
+	set dhcp.lan.ignore='1'
+	set dhcp.lan.dhcpv6='disabled'
+	set dhcp.lan.ra='disabled'
+	set system.@system[0].hostname='EA0326GMP-AP'
+	set system.@system[0].timezone='CST-8'
+	set system.@system[0].zonename='Asia/Taipei'
+	commit network
+	commit dhcp
+	commit system
+EOF
+exit 0
